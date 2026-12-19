@@ -12,6 +12,10 @@ import (
 func main() {
 
 	err := db.Migrate()
+	if err != nil {
+		panic(err)
+	}
+
 	database, err := db.DBConnection()
 	if err != nil {
 		panic(err)
@@ -26,13 +30,15 @@ func main() {
 	userRepo := repo.UserRepository{
 		DB: database,
 	}
-	recordRouters := routers.RecordRouter{
-		RecordRepo: &recordRepo,
-	}
 
 	authService := auth.AuthSerice {
 		UserRepo: &userRepo,
 		SessionRepo: &sessiondRepo,
+	}
+
+	recordRouters := routers.RecordRouter{
+		RecordRepo: &recordRepo,
+		AuthService: &authService,
 	}
 	
 	userRouters := routers.UserRouter{

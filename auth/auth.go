@@ -1,9 +1,8 @@
 package auth
 
 import (
+	"crypto/rand"
 	"beer_board/repo"
-	"github.com/alexedwards/scs/v2"
-	"github.com/gin-gonic/gin"
 	"encoding/json"
 )
 
@@ -14,18 +13,18 @@ type AuthSerice struct {
 
 }
 
-func (service *AuthSerice) Login (userName string, password string, ctx *gin.Context) (string, error){
+func (service *AuthSerice) Login (userName string, password string) (string, error){
 	user, err := service.UserRepo.CheckUser(userName, password)
+	if err != nil {
+		return "", err
+	}
+
 	data, err := json.Marshal(map[string]any{"userID": user.ID})
 	if err != nil {
 		return "", err
 	}
-	session := scs.New()
-	err = session.RenewToken(ctx)
-	if err != nil {
-		return "", err
-	}
-	token := session.Token(ctx)
+
+	token := rand.Text()
 	err = service.SessionRepo.CreateToken(token, data)
 	if err != nil {
 		return "", err
@@ -41,6 +40,6 @@ func (service *AuthSerice) Logout (token string) error {
 	return nil
 }
 
-func (service *AuthSerice) ValidateSession (token string) (bool, error) {
+func (service *AuthSerice) ValidateSession (token string) ([]byte, error) {
 	return service.SessionRepo.ValidateToken(token)
 }

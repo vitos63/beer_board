@@ -15,25 +15,21 @@ func (repo *SessionRepo) CreateToken (token string, data []byte) error {
 		Token: token,
 		Data: data,
 	}
-	err := repo.DB.Create(session).Error
+	err := repo.DB.Create(&session).Error
 	if err != nil {
 		return err
 	}
 	return nil
-
 }
 
-func (repo *SessionRepo) ValidateToken (token string) (bool, error) {
+func (repo *SessionRepo) ValidateToken (token string) ([]byte, error) {
 	var session db.Session
+	var data []byte
 	err := repo.DB.Where("token = ?", token).First(&session).Error
 	if err != nil {
-		return false, err
+		return data, err
 	}
-	
-	if session.Token != token {
-		return false, nil
-	}
-	return true, nil
+	return session.Data, nil
 }
 
 func (repo *SessionRepo) DeleteToken (token string) error {

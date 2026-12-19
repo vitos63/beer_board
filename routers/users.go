@@ -57,20 +57,21 @@ func (router *UserRouter) LoginUser(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, err)
 		return
 	}
-	token, err := router.AuthService.Login(user.Username, user.Password, ctx)
+	token, err := router.AuthService.Login(user.Username, user.Password)
 	if err != nil {
 		ctx.JSON(http.StatusUnauthorized, err)
 		return
 	}
-	ctx.Header("Bearer Token", token)
+	ctx.Header("Bearer-Token", token)
 	ctx.JSON(http.StatusOK, "Welcome")
 }
 
 func (router *UserRouter) LogoutUser(ctx *gin.Context) {
-	token := ctx.Request.Header.Get("Bearer Token")
+	token := ctx.Request.Header.Get("Bearer-Token")
 	err := router.AuthService.Logout(token)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, err)
+		return
 	}
 	ctx.JSON(http.StatusOK, "Bye")
 }

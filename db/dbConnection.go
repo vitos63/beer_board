@@ -29,6 +29,7 @@ func Migrate () error{
 	err = db.AutoMigrate(
 		&User{},
 		&Record{},
+		&Session{},
 	)
 	if err != nil {
 		return err

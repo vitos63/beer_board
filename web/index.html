@@ -12,42 +12,67 @@
   <header>
     <div class="wrap bar">
       <div class="brand"><img src="/web/mug.svg" width="38" height="38" alt="">Beer Board</div>
-      <button id="add-user" type="button" aria-haspopup="dialog">
+      <button id="register" type="button" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="9" cy="7" r="4"/>
           <path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m3-14v6m-3-3h6"/>
         </svg>
-        Добавить участника
+        Регистрация
       </button>
+      <div id="account" hidden>
+        <span class="person">
+          <span class="avatar" aria-hidden="true"></span><bdi></bdi>
+        </span>
+        <button id="logout" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-13 5 5-5 5m5-5H9"/>
+          </svg>
+          Выйти
+        </button>
+      </div>
     </div>
   </header>
 
   <main class="wrap">
     <section class="composer" aria-labelledby="entry-heading">
       <div class="entry">
-        <h1 id="entry-heading">Новая запись</h1>
-        <form id="record-form">
-          <label>От кого
-            <select id="from" required disabled>
-              <option value="">Выберите имя</option>
-            </select>
+        <h1 id="entry-heading">Вход в журнал</h1>
+        <form id="login-form" method="post" action="/login">
+          <label>Имя
+            <input name="username" autocomplete="username" placeholder="Ваше имя" required>
           </label>
-          <button type="button" id="swap" class="icon" title="Поменять местами" aria-label="Поменять местами" disabled>
+          <label>Пароль
+            <input name="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required>
+          </label>
+          <button class="primary" type="submit">
+            Войти
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 8h18l-4-4M21 16H3l4 4"/>
+              <path d="M4 12h16m-7-7 7 7-7 7"/>
             </svg>
           </button>
-          <label>Кому
+        </form>
+        <form id="record-form" hidden>
+          <div class="recipient">
+            <div class="bar">
+              <label for="to">Кому</label>
+              <button id="add-user" type="button" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m3-14v6m-3-3h6"/>
+                </svg>
+                Добавить участника
+              </button>
+            </div>
             <select id="to" required disabled>
               <option value="">Выберите имя</option>
             </select>
-          </label>
+          </div>
           <button class="primary" type="submit" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Записать
           </button>
         </form>
-        <p id="record-error" role="alert"></p>
+        <p id="entry-error" role="alert"></p>
       </div>
       <img class="cheers" src="/web/cheers.svg" alt="">
     </section>
@@ -92,7 +117,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
       </button>
     </div>
-    <form id="user-form">
+    <form id="user-form" method="post" action="/users">
       <label>Имя
         <input name="username" autocomplete="username" autofocus required>
       </label>
