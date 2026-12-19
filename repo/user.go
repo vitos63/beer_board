@@ -11,6 +11,17 @@ type UserRepository struct {
 	DB *gorm.DB
 }
 
+type UserSummary struct {
+	ID       uint
+	Username string
+}
+
+func (userRepo *UserRepository) SelectAllUsers() ([]UserSummary, error) {
+	var users []UserSummary
+	err := userRepo.DB.Model(&db.User{}).Select("id", "username").Order("username").Find(&users).Error
+	return users, err
+}
+
 func (userdRepo *UserRepository) CreateUser(user *db.User) (*db.User, error){
 	passwordHash, err := argon2id.CreateHash(user.PasswordHash, argon2id.DefaultParams)
 	if err != nil {

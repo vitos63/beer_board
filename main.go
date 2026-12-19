@@ -40,8 +40,14 @@ func main() {
 		AuthService: &authService,
 	}
 
+	router.StaticFile("/", "./web/index.html")
+	router.Static("/web", "./web")
+
 	router.GET("/records", recordRouters.GetAllRecords)
 	router.POST("/records", recordRouters.CreateRecord)
+	router.GET("/users", userRouters.GetAllUsers)
 	router.POST("/users", userRouters.CreateUser)
+	router.POST("/logout", userRouters.LogoutUser)
+	router.POST("/login", userRouters.LoginUser)
 	router.Run()
 }

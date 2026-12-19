@@ -16,7 +16,7 @@ type Record struct {
 type User struct {
 	ID           uint `gorm:"autoIncrement"`
 	Username     string
-	PasswordHash string
+	PasswordHash string `json:"-"`
 	FromRecords  []Record `gorm:"foreignKey:FromId"`
 	ToRecords    []Record `gorm:"foreignKey:ToId"`
 }

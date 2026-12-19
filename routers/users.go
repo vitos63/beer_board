@@ -24,6 +24,15 @@ type UserRouter struct {
 	AuthService *auth.AuthSerice
 }
 
+func (router *UserRouter) GetAllUsers(ctx *gin.Context) {
+	users, err := router.UserRepo.SelectAllUsers()
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, nil)
+		return
+	}
+	ctx.JSON(http.StatusOK, users)
+}
+
 func (router *UserRouter) CreateUser(ctx *gin.Context) {
 	var user UserCreate
 	if err := ctx.ShouldBindJSON(&user); err != nil {

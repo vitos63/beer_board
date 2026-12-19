@@ -21,9 +21,7 @@ func (router *RecordRouter) GetAllRecords(ctx *gin.Context) {
 	records, err := router.RecordRepo.SelectAllRecords()
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, nil)
-	}
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, nil)
+		return
 	}
 	ctx.JSON(http.StatusOK, records)
 }
@@ -33,6 +31,7 @@ func (router *RecordRouter) CreateRecord(ctx *gin.Context) {
 	
 	if err := ctx.ShouldBindJSON(&record); err != nil {
 		ctx.JSON(http.StatusBadRequest, nil)
+		return
 	}
 
 	recordModel := db.Record{
@@ -44,6 +43,7 @@ func (router *RecordRouter) CreateRecord(ctx *gin.Context) {
 	
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, nil)
+		return
 	}
 
 	ctx.JSON(http.StatusOK, response)

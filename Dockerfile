@@ -14,6 +14,7 @@ FROM alpine:3.22
 WORKDIR /app
 
 COPY --from=builder /app/beer_board .
+COPY --from=builder /app/web ./web
 
 ENV GIN_MODE=release
 
