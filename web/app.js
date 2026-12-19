@@ -5,8 +5,10 @@ const account = document.querySelector("#account");
 const logout = document.querySelector("#logout");
 const loginForm = document.querySelector("#login-form");
 const addUser = document.querySelector("#add-user");
-const dialog = document.querySelector("dialog");
+const userDialog = document.querySelector("#user-dialog");
+const deleteDialog = document.querySelector("#delete-dialog");
 const userForm = document.querySelector("#user-form");
+const confirmPassword = document.querySelector("#confirm-password");
 const recordForm = document.querySelector("#record-form");
 const userError = document.querySelector("#user-error");
 const entryError = document.querySelector("#entry-error");
@@ -94,14 +96,15 @@ function render() {
   empty.querySelector("strong").textContent = "Записей пока нет";
   let hint = "Войдите или зарегистрируйтесь, чтобы сделать первую запись.";
   if (session) {
-    hint = to.options.length > 1 ? "Выберите получателя и нажмите «Записать»."
+    hint = to.options.length > 1 ? "Выберите получателя, укажите причину и нажмите «Записать»."
       : "Добавьте ещё одного участника, чтобы сделать первую запись.";
   }
   empty.querySelector("p").textContent = hint;
 
   const list = document.querySelector("#records");
+  const currentUser = users.find(user => user.Username === session?.username);
   list.replaceChildren();
-  for (const { FromId, ToId, CreatedAt } of records) {
+  for (const { ID, FromId, ToId, CreatedAt, Received, Reason } of records) {
     const row = template.content.cloneNode(true);
     const people = row.querySelectorAll(".person");
     for (const [index, id] of [FromId, ToId].entries()) {
@@ -112,6 +115,23 @@ function render() {
     const time = row.querySelector("time");
     time.dateTime = CreatedAt;
     time.textContent = dateFormat.format(new Date(CreatedAt));
+    const reason = Reason?.trim() || "";
+    row.querySelector(".record-reason").textContent = reason;
+    if (currentUser && currentUser.ID === FromId) {
+      const remove = row.querySelector(".delete-record");
+      const recipient = people[1].querySelector("bdi").textContent;
+      remove.hidden = false;
+      remove.setAttribute("aria-label", "Удалить запись для " + recipient);
+      remove.onclick = () => openDeleteDialog(ID, recipient, time.textContent, reason);
+    }
+    if (Received) {
+      row.querySelector("li").classList.add("is-received");
+      row.querySelector(".received-label").hidden = false;
+    } else if (currentUser && (currentUser.ID === FromId || currentUser.ID === ToId)) {
+      const receive = row.querySelector(".receive");
+      receive.hidden = false;
+      receive.onclick = () => updateRecord(ID, "PUT");
+    }
     list.append(row);
   }
 }
@@ -120,7 +140,6 @@ async function loadBoard() {
   setBusy(true);
   try {
     [users, records] = await Promise.all([getJSON("/users"), getJSON("/records")]);
-    records.sort((a, b) => b.ID - a.ID);
     render();
   } catch {
     if (records.length) {
@@ -135,16 +154,69 @@ async function loadBoard() {
 }
 
 refresh.onclick = loadBoard;
-recordForm.onchange = () => { entryError.textContent = ""; };
+
+function openDeleteDialog(id, recipient, date, reason) {
+  deleteDialog.querySelector("strong").textContent = "Вы → " + recipient + " · " + date;
+  deleteDialog.querySelector(".record-reason").textContent = reason;
+  document.querySelector("#confirm-delete").onclick = () => {
+    deleteDialog.close();
+    updateRecord(id, "DELETE");
+  };
+  deleteDialog.showModal();
+}
+
+async function updateRecord(id, method) {
+  const deleting = method === "DELETE";
+  setBusy(true);
+  try {
+    await request("/records", {
+      method,
+      headers: { "Content-Type": "application/json", "Bearer-Token": session.token },
+      body: JSON.stringify({ record_id: id })
+    });
+    // PUT и DELETE возвращают 204. Берём состояние и порядок записей с сервера.
+    records = await getJSON("/records");
+    render();
+    const record = records.find(item => item.ID === id);
+    if (deleting) {
+      notify(record ? "Сервер не подтвердил удаление. Обновите историю." : "Запись удалена");
+    } else {
+      notify(record?.Received ? "Пиво получено" : "Сервер не подтвердил получение. Обновите историю.");
+    }
+  } catch (error) {
+    if (error.status === 401) {
+      signOut();
+      entryError.textContent = "Сессия завершена. Войдите снова.";
+    } else {
+      notify(deleting ? "Не удалось подтвердить удаление. Обновите историю."
+        : "Не удалось подтвердить получение. Обновите историю.");
+    }
+  } finally {
+    setBusy(false);
+  }
+}
+
+recordForm.oninput = () => { entryError.textContent = ""; };
 recordForm.onsubmit = async (event) => {
   event.preventDefault();
   if (!session || !to.value || to.disabled) return;
+  const reason = recordForm.elements.reason.value.trim();
+  if (!reason) {
+    entryError.textContent = "Укажите, за что должны пиво.";
+    recordForm.elements.reason.focus();
+    return;
+  }
   setBusy(true);
   entryError.textContent = "";
   try {
-    const response = await post("/records", { to_id: Number(to.value) }, session.token);
-    records.unshift(await response.json());
+    await post("/records", { to_id: Number(to.value), reason }, session.token);
     recordForm.reset();
+    try {
+      records = await getJSON("/records");
+    } catch {
+      notify("Запись добавлена, но список не загрузился. Нажмите «Обновить».");
+      return;
+    }
     render();
     notify("Запись добавлена");
   } catch (error) {
@@ -182,11 +254,16 @@ logout.onclick = async () => {
 register.onclick = addUser.onclick = () => {
   document.querySelector("#user-heading").textContent = session ? "Новый участник" : "Регистрация";
   userForm.querySelector("button").textContent = session ? "Добавить участника" : "Зарегистрироваться";
-  dialog.showModal();
+  userDialog.showModal();
 };
-document.querySelector("#close").onclick = () => dialog.close();
-dialog.onclose = () => {
+document.querySelector("#close").onclick = () => userDialog.close();
+userForm.oninput = () => {
+  confirmPassword.removeAttribute("aria-invalid");
+  userError.textContent = "";
+};
+userDialog.onclose = () => {
   userForm.reset();
+  confirmPassword.removeAttribute("aria-invalid");
   userError.textContent = "";
 };
 
@@ -229,6 +306,12 @@ userForm.onsubmit = async (event) => {
   event.preventDefault();
   const credentials = credentialsFor(userForm, userError);
   if (!credentials) return;
+  if (credentials.password !== confirmPassword.value) {
+    userError.textContent = "Пароли не совпадают.";
+    confirmPassword.setAttribute("aria-invalid", "true");
+    confirmPassword.focus();
+    return;
+  }
   if (users.some(user => user.Username === credentials.username)) {
     userError.textContent = "Это имя уже занято.";
     return;
@@ -238,7 +321,7 @@ userForm.onsubmit = async (event) => {
     const response = await post("/users", credentials);
     const user = await response.json();
     users.push(user);
-    dialog.close();
+    userDialog.close();
     if (session) {
       render();
       to.value = user.ID;

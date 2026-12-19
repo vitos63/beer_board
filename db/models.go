@@ -9,6 +9,8 @@ type Record struct {
 	FromId    uint
 	ToId      uint
 	CreatedAt time.Time
+	Reason string
+	Received bool
 	From      User `gorm:"foreignKey:FromId"`
 	To        User `gorm:"foreignKey:ToId"`
 }

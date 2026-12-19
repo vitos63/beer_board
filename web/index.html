@@ -67,6 +67,9 @@
               <option value="">Выберите имя</option>
             </select>
           </div>
+          <label>За что пиво?
+            <input name="reason" placeholder="Например, за спор" autocomplete="off" aria-describedby="entry-error" required>
+          </label>
           <button class="primary" type="submit" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Записать
@@ -103,14 +106,49 @@
 
   <template id="record">
     <li>
-      <span class="person"><span class="avatar" aria-hidden="true"></span><bdi></bdi></span>
-      <svg viewBox="0 0 24 24" aria-label="кому" role="img"><path d="M3 12h18m-6-6 6 6-6 6"/></svg>
-      <span class="person"><span class="avatar" aria-hidden="true"></span><bdi></bdi></span>
-      <time></time>
+      <div class="record-info">
+        <span class="person"><span class="avatar" aria-hidden="true"></span><bdi></bdi></span>
+        <svg viewBox="0 0 24 24" aria-label="кому" role="img"><path d="M3 12h18m-6-6 6 6-6 6"/></svg>
+        <span class="person"><span class="avatar" aria-hidden="true"></span><bdi></bdi></span>
+        <p class="record-reason" dir="auto"></p>
+      </div>
+      <div class="record-meta">
+        <time></time>
+        <div class="record-actions">
+          <button type="button" class="receive" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>
+            </svg>
+            Пиво получено
+          </button>
+          <span class="received-label" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
+            Получено
+          </span>
+          <button type="button" class="icon delete-record" title="Удалить запись" aria-label="Удалить запись" aria-haspopup="dialog" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M9 6V3h6v3m-10 0 1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
     </li>
   </template>
 
-  <dialog aria-labelledby="user-heading">
+  <dialog id="delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-summary delete-warning">
+    <h2 id="delete-heading">Удалить запись?</h2>
+    <div id="delete-summary">
+      <strong></strong>
+      <p class="record-reason" dir="auto"></p>
+    </div>
+    <p id="delete-warning">Запись исчезнет из общей истории. Восстановить её не получится.</p>
+    <form method="dialog">
+      <button autofocus>Отмена</button>
+      <button type="button" id="confirm-delete">Удалить</button>
+    </form>
+  </dialog>
+
+  <dialog id="user-dialog" aria-labelledby="user-heading">
     <div class="bar">
       <h2 id="user-heading">Новый участник</h2>
       <button class="icon" type="button" id="close" aria-label="Закрыть">
@@ -123,6 +161,9 @@
       </label>
       <label>Пароль
         <input name="password" type="password" autocomplete="new-password" required>
+      </label>
+      <label>Повторите пароль
+        <input id="confirm-password" type="password" autocomplete="new-password" aria-describedby="user-error" required>
       </label>
       <p id="user-error" role="alert"></p>
       <button class="primary" type="submit">Добавить участника</button>

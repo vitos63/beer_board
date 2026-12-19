@@ -51,6 +51,8 @@ func main() {
 
 	router.GET("/records", recordRouters.GetAllRecords)
 	router.POST("/records", recordRouters.CreateRecord)
+	router.PUT("/records", recordRouters.RecordReceived)
+	router.DELETE("/records", recordRouters.RecordDeleted)
 	router.GET("/users", userRouters.GetAllUsers)
 	router.POST("/users", userRouters.CreateUser)
 	router.POST("/logout", userRouters.LogoutUser)

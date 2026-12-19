@@ -138,7 +138,7 @@ main { padding-block: 36px 64px; }
   align-items: end;
   gap: 14px;
 }
-#record-form { grid-template-columns: minmax(0, 1fr) auto; }
+#record-form { grid-template-columns: minmax(230px, 1fr) minmax(0, 1.15fr) auto; }
 .recipient .bar { margin: -10px 0 2px; }
 #add-user {
   border: 0;
@@ -188,13 +188,28 @@ main { padding-block: 36px 64px; }
 #records { padding: 0 28px; list-style: none; }
 #records li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 24px;
   padding-block: 19px;
 }
 #records li + li { border-top: 1px solid var(--line); }
-#records svg { color: var(--muted); }
+.record-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 24px;
+}
+.record-info > svg { color: var(--muted); }
+.record-reason {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #565249;
+  overflow-wrap: anywhere;
+}
+.record-reason:empty { display: none; }
+.record-info .record-reason { padding-left: 48px; }
 .person { font-weight: 600; overflow-wrap: anywhere; }
 .avatar {
   display: grid;
@@ -208,6 +223,38 @@ main { padding-block: 36px 64px; }
 }
 .person + svg + .person .avatar { background: #e2efe9; color: #28614e; }
 time { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.record-meta, .record-actions, .receive, .received-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.record-meta {
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.receive, .received-label {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.record-meta svg { width: 18px; height: 18px; }
+.receive {
+  padding: 0 12px;
+  border-color: #e7bd53;
+  background: #fff3cc;
+  color: #604207;
+}
+.receive:enabled:hover { background: var(--amber); }
+.received-label { color: #28614e; }
+.delete-record { color: #95503e; }
+.delete-record:enabled:hover { color: #a32716; background: #ffede8; }
+.is-received bdi, .is-received time, .is-received .record-reason {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+#records .is-received .avatar { color: var(--muted); background: #efeee9; }
 
 /* Диалог и сообщения */
 dialog {
@@ -222,6 +269,19 @@ dialog::backdrop { background: #1d1a1466; }
 #close { margin-right: -10px; }
 #user-form { display: grid; gap: 18px; margin-top: 20px; }
 #user-form .primary { margin-top: 6px; }
+#user-form input[aria-invalid="true"] { border-color: #a53420; }
+#delete-summary {
+  margin: 20px 0 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f8f8f5;
+  overflow-wrap: anywhere;
+}
+#delete-summary .record-reason { margin-top: 6px; max-height: 25vh; overflow-y: auto; }
+#delete-warning { color: var(--muted); font-size: 15px; line-height: 1.5; }
+#delete-dialog form { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+#confirm-delete { color: white; background: #af3220; border-color: transparent; }
+#confirm-delete:enabled:hover { background: #922817; }
 [role="alert"] { color: #8c2413; font-size: 14px; font-weight: 600; }
 [role="alert"]:empty { display: none; }
 #entry-error:not(:empty) { margin-top: 14px; }
@@ -240,10 +300,17 @@ dialog::backdrop { background: #1d1a1466; }
 }
 #notice:not(:empty) { padding: 13px 22px; }
 
+@media (min-width: 941px) {
+  #records:has(.receive:not([hidden]), .is-received) .record-meta { width: 344px; }
+  #records:has(.delete-record:not([hidden])) .record-meta { width: 394px; }
+}
+
 @media (max-width: 940px) {
   .composer { padding: 32px 26px; }
   .cheers { position: absolute; width: 120px; right: 24px; top: 6px; }
   h1 { margin-right: 118px; margin-bottom: 32px; }
+  #records li { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .record-info { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); column-gap: 12px; }
 }
 
 @media (max-width: 690px) {
@@ -266,10 +333,13 @@ dialog::backdrop { background: #1d1a1466; }
   #empty { padding: 36px 22px; }
   #empty p { text-wrap: balance; }
   #records { padding: 0 16px; }
-  #records li { grid-template-columns: 1fr 20px 1fr; gap: 10px; }
+  #records li { gap: 10px; }
+  .record-info .record-reason { padding-left: 0; font-size: 14px; }
+  .record-actions { margin-left: auto; }
   .person { gap: 7px; font-size: 14px; min-width: 0; }
   .avatar { width: 30px; height: 30px; }
-  time { grid-column: 1 / -1; font-size: 13px; }
+  time, .receive, .received-label { font-size: 13px; }
+  .receive { padding: 0 9px; }
   dialog { padding: 20px 22px 26px; }
 }
 
